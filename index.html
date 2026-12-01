@@ -1,0 +1,566 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ensiklopedia Digital Tumbuhan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Konsep tata letak: dunia kartun kebun botani (langit, bukit, rumpun daun) dengan papan kayu,
+   tombol kayu BACK / HOME / NEXT, dan panel perkamen, mengikuti gaya video referensi. */
+:root{
+  --leaf:#2f9e3a; --leaf-d:#1c6b2a; --leaf-l:#8fdc5a;
+  --wood:#b2753a; --wood-d:#5a3517; --wood-l:#dba45e;
+  --cream:#fff6dc; --paper:#fffbee; --ink:#2f2a1a; --muted:#6b5f43;
+  --sun:#ffc83a; --orange:#f08a24; --sky:#8fd6f5;
+  --display:'Lilita One','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:#bfe8a8; color:var(--ink); font-family:var(--body); font-weight:600; font-size:16px; line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0; min-height:100vh; overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+i.sci,.sci{font-style:italic}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--leaf-d)}
+
+/* ===== Latar pemandangan ===== */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(#7fcdf2 0%,#bfeaf7 38%,#e6f7c9 62%,#b6e58e 100%);pointer-events:none}
+.scene svg.land{position:absolute;left:0;bottom:0;width:100%;height:78%}
+.sun{position:absolute;top:6%;right:12%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff7c2 0 35%,#ffe27a 36% 60%,rgba(255,226,122,0) 72%);animation:pulse 6s ease-in-out infinite}
+.cloud{position:absolute;background:#fff;border-radius:60px;opacity:.92;filter:drop-shadow(0 6px 0 rgba(120,170,200,.25))}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{width:150px;height:42px;top:9%;left:-200px;animation:drift 70s linear infinite}
+.cloud.c1::before{width:60px;height:60px;left:22px;top:-28px}.cloud.c1::after{width:46px;height:46px;left:78px;top:-20px}
+.cloud.c2{width:110px;height:32px;top:20%;left:-160px;animation:drift 95s linear infinite;animation-delay:-40s}
+.cloud.c2::before{width:46px;height:46px;left:16px;top:-22px}.cloud.c2::after{width:34px;height:34px;left:58px;top:-14px}
+.cloud.c3{width:180px;height:48px;top:4%;left:-240px;animation:drift 120s linear infinite;animation-delay:-80s}
+.cloud.c3::before{width:70px;height:70px;left:30px;top:-34px}.cloud.c3::after{width:54px;height:54px;left:100px;top:-24px}
+@keyframes drift{to{transform:translateX(calc(100vw + 400px))}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.frond{position:absolute;bottom:-10px;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+.frond.l{left:-30px;width:min(34vw,360px)}.frond.r{right:-30px;width:min(34vw,360px);animation-delay:-3s;transform:scaleX(-1)}
+@keyframes sway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+.fly{position:absolute;width:34px;animation:flutter 26s ease-in-out infinite}
+.fly.f2{animation-duration:34s;animation-delay:-12s;width:26px}
+.fly svg{width:100%;animation:flap .28s ease-in-out infinite alternate;transform-origin:center}
+@keyframes flap{to{transform:scaleX(.35)}}
+@keyframes flutter{0%{left:-5%;top:55%}25%{left:30%;top:38%}50%{left:62%;top:58%}75%{left:85%;top:34%}100%{left:105%;top:50%}}
+
+/* ===== Kerangka ===== */
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding-block:max(14px,env(safe-area-inset-top,0px)) 40px;min-height:100vh}
+#view{animation:pageIn .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+.leaving{animation:pageOut .22s ease-in both!important}
+@keyframes pageOut{to{opacity:0;transform:translateY(-14px) scale(.99)}}
+
+/* ===== Tombol kayu ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;
+  color:var(--cream);text-shadow:0 2px 0 rgba(60,30,8,.7);border:3px solid var(--wood-d);border-radius:14px;padding:.55em 1.1em;font-size:1rem;
+  background:linear-gradient(#e0ab63,#b47a3c 55%,#996030);box-shadow:0 5px 0 #3e2410,inset 0 2px 0 rgba(255,255,255,.4),0 10px 16px rgba(40,25,5,.25);
+  transition:transform .15s,box-shadow .15s,filter .15s;position:relative}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3e2410,inset 0 2px 0 rgba(255,255,255,.4)}
+.btn.green{background:linear-gradient(#a4ec6c,#47b844 50%,#2a8a34);border-color:#17501f;box-shadow:0 5px 0 #0f3a16,inset 0 2px 0 rgba(255,255,255,.5),0 10px 16px rgba(10,50,15,.25);text-shadow:0 2px 0 rgba(10,60,20,.7)}
+.btn.green:active{box-shadow:0 2px 0 #0f3a16,inset 0 2px 0 rgba(255,255,255,.5)}
+.btn.small{font-size:.82rem;padding:.4em .85em;border-radius:11px;border-width:2.5px}
+.btn.big{font-size:clamp(1.3rem,3.4vw,1.9rem);padding:.5em 1.5em;border-radius:20px;border-width:4px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn svg{width:1.15em;height:1.15em;flex:none}
+
+/* ===== Bilah navigasi atas ===== */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.bar .grp{display:flex;gap:8px}
+.bar .ttl{flex:1;text-align:center;font-family:var(--display);color:#fff;font-size:clamp(1rem,2.6vw,1.35rem);letter-spacing:.05em;text-transform:uppercase;
+  text-shadow:0 2px 0 #1c5a25,0 0 12px rgba(20,80,30,.6);min-width:0}
+@media(max-width:520px){.bar .ttl{display:none}.bar .btn.small span{display:none}.bar{justify-content:space-between}}
+
+/* ===== Papan judul ===== */
+.board{position:relative;margin:6px auto 26px;width:fit-content;max-width:100%;padding:.55em 1.8em .5em;text-align:center;font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;
+  font-size:clamp(1.5rem,5vw,2.6rem);color:#ffe9a8;text-shadow:0 3px 0 #4a2a10;border:4px solid var(--wood-d);border-radius:18px;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,.05) 0 3px,transparent 3px 11px),linear-gradient(#c58a4b,#9b6232);
+  box-shadow:0 6px 0 #3e2410,inset 0 3px 0 rgba(255,255,255,.3),0 14px 20px rgba(40,25,5,.25)}
+.board::before,.board::after{content:"";position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8e0cc,#6b5a3a);transform:translateY(-50%)}
+.board::before{left:12px}.board::after{right:12px}
+.board small{display:block;font-family:var(--body);font-weight:700;font-size:.34em;letter-spacing:.02em;text-transform:none;color:#fff0c8;text-shadow:0 1px 0 #4a2a10}
+
+/* ===== Panel perkamen ===== */
+.panel{background:linear-gradient(var(--paper),#fff4d2);border:4px solid var(--wood-d);border-radius:22px;padding:clamp(16px,3vw,28px);
+  box-shadow:0 6px 0 #3e2410,0 18px 28px rgba(40,25,5,.22);position:relative}
+.panel h2{font-family:var(--display);font-weight:400;color:var(--leaf-d);margin:0 0 .4em;font-size:1.5rem;letter-spacing:.02em}
+.panel p{margin:.2em 0 .8em}
+
+/* ===== Halaman pembuka ===== */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100vh - 70px);justify-content:center;gap:22px;padding-block:20px}
+.logo{display:grid;gap:0;line-height:.92}
+.logo .l1,.logo .l2,.logo .l3{font-family:var(--display);text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:9px #4a2a10;
+  background:none;filter:drop-shadow(0 7px 0 rgba(60,30,8,.55));animation:bob 3.6s ease-in-out infinite}
+.logo .l1{font-size:clamp(2.6rem,10.5vw,6.2rem);color:#ffd23d}
+.logo .l2{font-size:clamp(3.2rem,13.5vw,8rem);color:#7ee05a;-webkit-text-stroke-color:#17501f;animation-delay:-.6s}
+.logo .l3{font-size:clamp(2.6rem,10.5vw,6.2rem);color:#ffd23d;animation-delay:-1.2s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-.6deg)}}
+.tagline{font-family:var(--display);color:#fff;font-size:clamp(.95rem,2.4vw,1.35rem);letter-spacing:.05em;text-shadow:0 2px 0 #1c5a25,0 0 14px rgba(20,80,30,.7);max-width:34em}
+.garland{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;max-width:860px}
+.garland a{width:clamp(46px,9vw,68px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:3.5px solid var(--wood-d);box-shadow:0 4px 0 #3e2410;background:#fff;
+  transition:transform .2s;animation:bob 4s ease-in-out infinite}
+.garland a:nth-child(odd){animation-delay:-1.6s}.garland a:hover{transform:scale(1.18) rotate(-4deg);animation:none}
+.garland img{width:100%;height:100%;object-fit:cover}
+
+/* ===== Menu utama ===== */
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vw,28px);max-width:980px;margin:10px auto 0}
+.mbtn{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:clamp(18px,3vw,30px) 14px;color:var(--cream);text-decoration:none;
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.15rem,2.6vw,1.7rem);text-shadow:0 2px 0 #4a2a10;
+  border:4px solid var(--wood-d);border-radius:24px;background:repeating-linear-gradient(92deg,rgba(0,0,0,.05) 0 3px,transparent 3px 12px),linear-gradient(#d6a05a,#a8703a 55%,#8c5628);
+  box-shadow:0 8px 0 #3e2410,inset 0 3px 0 rgba(255,255,255,.35),0 18px 24px rgba(40,25,5,.25);transition:transform .18s,filter .18s}
+.mbtn:hover{transform:translateY(-6px) rotate(-1deg);filter:brightness(1.07)}
+.mbtn:active{transform:translateY(4px)}
+.mbtn .ico{width:clamp(68px,12vw,104px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8de,#f3dc9c);border:4px solid var(--wood-d);display:grid;place-items:center;box-shadow:inset 0 -5px 0 rgba(120,80,20,.25)}
+.mbtn .ico svg{width:62%;height:62%}
+.mbtn small{font-family:var(--body);font-weight:700;font-size:.62em;text-transform:none;letter-spacing:0;color:#ffeec4;max-width:19em;line-height:1.35}
+@media(max-width:760px){.menu{grid-template-columns:1fr}.mbtn{flex-direction:row;text-align:left;gap:16px;padding:14px 18px}.mbtn .ico{width:72px;flex:none}}
+
+/* ===== Daftar spesies ===== */
+.search{display:flex;justify-content:center;margin:-8px 0 22px}
+.search input{width:min(440px,100%);font:inherit;font-weight:700;padding:.65em 1.1em;border-radius:999px;border:3.5px solid var(--wood-d);background:var(--paper);color:var(--ink);box-shadow:0 4px 0 #3e2410}
+.search input::placeholder{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:clamp(16px,2.4vw,26px)}
+.card{display:flex;flex-direction:column;background:linear-gradient(var(--paper),#fff2cf);border:4px solid var(--wood-d);border-radius:22px;overflow:hidden;box-shadow:0 6px 0 #3e2410,0 16px 24px rgba(40,25,5,.22);
+  transition:transform .2s;animation:pop .5s both}
+.card:hover{transform:translateY(-6px) rotate(-.5deg)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;border-bottom:4px solid var(--wood-d);background:#d9e8c8}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .ph img{transform:scale(1.07)}
+.card .no{position:absolute;top:8px;left:8px;background:var(--leaf);color:#fff;font-family:var(--display);border:2.5px solid var(--leaf-d);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:.95rem}
+.card .tx{padding:14px 14px 16px;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;flex:1}
+.card h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.35rem;color:var(--leaf-d);letter-spacing:.02em}
+.card .lat{color:var(--muted);font-size:.95rem;margin-bottom:10px}
+.card .btn{margin-top:auto}
+.empty{text-align:center;color:#fff;font-family:var(--display);font-size:1.3rem;text-shadow:0 2px 0 #1c5a25;grid-column:1/-1;padding:30px}
+
+/* ===== Detail spesies ===== */
+.detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:860px){.detail{grid-template-columns:minmax(0,1fr)}}
+.frame{position:relative;border:6px solid var(--wood-d);border-radius:24px;overflow:hidden;background:#d9e8c8;box-shadow:0 8px 0 #3e2410,0 20px 30px rgba(40,25,5,.28);cursor:zoom-in;aspect-ratio:1/1}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.frame:hover img{transform:scale(1.04)}
+.frame .zoom{position:absolute;right:10px;bottom:10px;background:rgba(47,30,10,.78);color:#fff;font-size:.82rem;font-weight:800;padding:.3em .8em;border-radius:99px;display:flex;gap:6px;align-items:center}
+.cap{margin:14px 4px 0;color:#2d4a1d;font-size:.95rem;background:rgba(255,255,255,.72);border-radius:14px;padding:.55em .9em;border:2px dashed #7aa85a}
+.idn h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.05;color:var(--leaf-d);letter-spacing:.01em}
+.idn .sciname{font-size:clamp(1.15rem,2.8vw,1.5rem);font-weight:800;color:var(--orange);margin:.15em 0 .9em}
+.idrow{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px}
+.idrow dt{font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;padding-top:.2em}
+.idrow dd{margin:0;font-weight:800;font-size:1.08rem}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.sechead{display:flex;align-items:center;gap:12px;justify-content:center;margin:34px 0 18px}
+.sechead h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,4vw,2.1rem);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #1c5a25,0 0 14px rgba(20,80,30,.6)}
+.sechead svg{width:34px;height:34px;flex:none}
+.morf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.mc{background:linear-gradient(var(--paper),#fff3d0);border:3.5px solid var(--wood-d);border-radius:20px;padding:16px 18px 18px;box-shadow:0 5px 0 #3e2410,0 12px 18px rgba(40,25,5,.18);animation:pop .5s both}
+.mc header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mc .mi{width:46px;height:46px;border-radius:50%;background:var(--leaf-l);border:3px solid var(--leaf-d);display:grid;place-items:center;flex:none}
+.mc .mi svg{width:28px;height:28px}
+.mc h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.3rem;color:var(--leaf-d);letter-spacing:.03em;text-transform:uppercase}
+.mc p{margin:0;font-size:1rem}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;flex-wrap:wrap}
+
+/* ===== Tabel ===== */
+.chips{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 14px;margin-bottom:6px;scroll-snap-type:x proximity}
+.chip{flex:none;display:flex;align-items:center;gap:9px;scroll-snap-align:start;padding:5px 15px 5px 5px;background:var(--paper);border:3px solid var(--wood-d);border-radius:99px;color:var(--ink);font-weight:800;box-shadow:0 4px 0 #3e2410;transition:transform .15s}
+.chip img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--wood-d)}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:linear-gradient(#a4ec6c,#47b844);border-color:#17501f;box-shadow:0 4px 0 #0f3a16;color:#0e3d16}
+.klas{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:start}
+@media(max-width:760px){.klas{grid-template-columns:minmax(0,1fr)}}
+.klas .frame{aspect-ratio:1/1;cursor:default}
+.tw{overflow-x:auto;border-radius:14px}
+table{border-collapse:collapse;width:100%}
+.ktab th,.ktab td{padding:.7em 1em;text-align:left;border-bottom:2px solid #e3d1a1;vertical-align:baseline}
+.ktab th{width:9.5em;font-family:var(--display);font-weight:400;letter-spacing:.05em;text-transform:uppercase;font-size:.95rem;color:#fff;background:var(--leaf);border-bottom-color:var(--leaf-d)}
+.ktab tr:nth-child(even) td{background:rgba(143,220,90,.14)}
+.ktab tr:last-child td{background:#fff0b0;font-weight:800}
+.ktab tr:last-child th{background:var(--orange);border-bottom-color:#b25d10}
+.ktab td{font-weight:800;font-size:1.05rem}
+.ktab tr{animation:pop .4s both}
+.all{min-width:760px}
+.all th,.all td{padding:.6em .8em;border-bottom:2px solid #e3d1a1;text-align:left;white-space:nowrap}
+.all thead th{background:var(--leaf-d);color:#fff;font-family:var(--display);font-weight:400;letter-spacing:.05em;text-transform:uppercase;font-size:.85rem;position:sticky;top:0}
+.all tbody tr{cursor:pointer;transition:background .15s}
+.all tbody tr:hover{background:#eef9d8}
+.all tbody tr.on{background:#fff0b0}
+.all td:first-child{font-weight:800;color:var(--leaf-d)}
+
+/* ===== Kunci determinasi ===== */
+.kwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:clamp(16px,3vw,28px);align-items:start}
+@media(max-width:900px){.kwrap{grid-template-columns:minmax(0,1fr)}}
+.qnum{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);color:#fff;background:var(--leaf);border:3px solid var(--leaf-d);padding:.15em .9em;border-radius:99px;font-size:1.15rem;letter-spacing:.05em;margin-bottom:14px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.choices{grid-template-columns:1fr}}
+.opt{text-align:left;display:flex;flex-direction:column;gap:10px;padding:18px;border:4px solid var(--wood-d);border-radius:20px;background:linear-gradient(var(--paper),#fff1c8);color:var(--ink);font-weight:700;font-size:1.02rem;line-height:1.5;
+  box-shadow:0 6px 0 #3e2410,0 12px 18px rgba(40,25,5,.18);transition:transform .15s,background .15s;animation:pop .45s both;position:relative}
+.opt:nth-child(2){animation-delay:.08s}
+.opt:hover{transform:translateY(-4px);background:linear-gradient(#f2ffdc,#d4f2a5)}
+.opt:active{transform:translateY(3px)}
+.opt .lt{align-self:flex-start;font-family:var(--display);font-size:1.5rem;background:var(--sun);border:3px solid var(--wood-d);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--wood-d)}
+.opt .go{margin-top:auto;font-family:var(--display);color:var(--leaf-d);letter-spacing:.04em;font-size:.95rem;text-transform:uppercase}
+.trail{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.92rem}
+.trail li{display:flex;gap:8px;align-items:baseline;background:#fff;border:2px solid #d9c690;border-radius:12px;padding:.45em .7em;animation:pop .35s both}
+.trail b{font-family:var(--display);font-weight:400;color:var(--leaf-d);flex:none}
+.trail .none{color:var(--muted);background:transparent;border-style:dashed}
+.result{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:center;animation:pop .6s both}
+@media(max-width:700px){.result{grid-template-columns:minmax(0,1fr)}}
+.result .frame{cursor:default;aspect-ratio:1/1}
+.result h3{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,5vw,2.6rem);color:var(--leaf-d);margin:.1em 0 0;line-height:1.1}
+.badge{display:inline-block;background:var(--sun);border:3px solid var(--wood-d);font-family:var(--display);letter-spacing:.05em;padding:.1em .8em;border-radius:99px;color:var(--wood-d);text-transform:uppercase}
+.conf{animation:conf .9s ease-out both;position:absolute;pointer-events:none}
+.full summary{cursor:pointer;font-family:var(--display);letter-spacing:.04em;font-size:1.15rem;color:var(--leaf-d);text-transform:uppercase;list-style:none;display:flex;align-items:center;gap:8px}
+.full summary::-webkit-details-marker{display:none}
+.full summary::before{content:"";width:0;height:0;border-left:11px solid var(--orange);border-top:7px solid transparent;border-bottom:7px solid transparent;transition:transform .2s}
+.full[open] summary::before{transform:rotate(90deg)}
+.kt{min-width:640px;margin-top:14px}
+.kt th,.kt td{padding:.55em .8em;border-bottom:2px solid #e3d1a1;text-align:left;vertical-align:top;font-size:.95rem}
+.kt th{font-family:var(--display);font-weight:400;color:var(--leaf-d);white-space:nowrap}
+.kt td.to{white-space:nowrap;font-weight:800}
+.kt td.to a{color:var(--orange);text-decoration:none;border-bottom:2px dotted}
+.kt tr.sep td,.kt tr.sep th{border-top:3px solid #cdb97c}
+
+/* ===== Lightbox ===== */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(18,30,10,.88);display:grid;place-items:center;padding:20px;animation:fade .25s both;cursor:zoom-out}
+.lb img{max-width:min(96vw,1000px);max-height:88vh;border:6px solid var(--wood-d);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);object-fit:contain;background:#222}
+.lb p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;margin:0}
+@keyframes fade{from{opacity:0}}
+footer{margin-top:36px;text-align:center;color:#244a1b;font-size:.85rem;font-weight:700;background:rgba(255,255,255,.65);border-radius:14px;padding:.6em 1em}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<!-- Simbol SVG -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="leaf" viewBox="0 0 100 100"><path d="M8 92C6 48 34 12 92 8c-2 52-34 84-84 84z" fill="currentColor"/><path d="M10 90C34 62 56 38 84 16" stroke="rgba(255,255,255,.55)" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5M6 10v9h12v-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M12 3C7 6 4 10 5 15c1 4 5 6 7 6s6-2 7-6c1-5-2-9-7-12z" fill="#43a74a" stroke="#1c6b2a" stroke-width="1.6"/><path d="M12 21V8" stroke="#d6f5b5" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <svg class="land" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 250C180 170 320 190 470 235S760 270 940 200s330-60 500 20V640H0z" fill="#8fd16f"/>
+    <path d="M0 330C200 250 360 290 560 320s460-110 880-30V640H0z" fill="#6fc258"/>
+    <g fill="#4aa545"><circle cx="150" cy="300" r="46"/><circle cx="205" cy="318" r="34"/><circle cx="1180" cy="285" r="52"/><circle cx="1245" cy="305" r="36"/><circle cx="700" cy="305" r="30"/></g>
+    <g fill="#7b5230"><rect x="144" y="320" width="12" height="36"/><rect x="1174" y="306" width="12" height="40"/></g>
+    <path d="M0 430C240 380 520 420 760 400s480-30 680 10V640H0z" fill="#58b34a"/>
+    <g stroke="#3f9a3c" stroke-width="5" fill="none" opacity=".55"><path d="M0 500C300 470 560 520 820 495s420-20 620 5"/><path d="M0 560C300 530 600 580 880 555s380-20 560 0"/></g>
+    <g><circle cx="320" cy="470" r="7" fill="#ff7aa8"/><circle cx="360" cy="492" r="6" fill="#ffd23d"/><circle cx="520" cy="455" r="7" fill="#fff"/><circle cx="880" cy="470" r="7" fill="#ff8a3d"/><circle cx="960" cy="500" r="6" fill="#ff7aa8"/><circle cx="1090" cy="465" r="7" fill="#ffd23d"/><circle cx="640" cy="520" r="6" fill="#fff"/></g>
+  </svg>
+  <svg class="frond l" viewBox="0 0 300 300" style="color:#2e9a3e"><g transform="translate(60 300)"><use href="#leaf" x="-10" y="-250" width="130" height="130" transform="rotate(-20 55 -185)" style="color:#2e9a3e"/><use href="#leaf" x="10" y="-210" width="150" height="150" transform="rotate(25 85 -135)" style="color:#3cb04b"/><use href="#leaf" x="-40" y="-160" width="120" height="120" transform="rotate(-55 20 -100)" style="color:#1f7d33"/><use href="#leaf" x="40" y="-120" width="130" height="130" transform="rotate(55 105 -55)" style="color:#2e9a3e"/></g></svg>
+  <svg class="frond r" viewBox="0 0 300 300"><g transform="translate(60 300)"><use href="#leaf" x="-10" y="-250" width="130" height="130" transform="rotate(-20 55 -185)" style="color:#3cb04b"/><use href="#leaf" x="10" y="-210" width="150" height="150" transform="rotate(25 85 -135)" style="color:#2e9a3e"/><use href="#leaf" x="-40" y="-160" width="120" height="120" transform="rotate(-55 20 -100)" style="color:#2e9a3e"/><use href="#leaf" x="40" y="-120" width="130" height="130" transform="rotate(55 105 -55)" style="color:#1f7d33"/></g></svg>
+  <div class="fly"><svg viewBox="0 0 40 30"><path d="M20 15C10 0 0 4 4 14c2 6 10 5 16 1zM20 15C30 0 40 4 36 14c-2 6-10 5-16 1z" fill="#ff8a3d" stroke="#8a3a0a" stroke-width="1.5"/><rect x="19" y="8" width="2" height="16" rx="1" fill="#4a2a10"/></svg></div>
+  <div class="fly f2"><svg viewBox="0 0 40 30"><path d="M20 15C10 0 0 4 4 14c2 6 10 5 16 1zM20 15C30 0 40 4 36 14c-2 6-10 5-16 1z" fill="#ffd23d" stroke="#8a6a0a" stroke-width="1.5"/><rect x="19" y="8" width="2" height="16" rx="1" fill="#4a2a10"/></svg></div>
+</div>
+
+<div class="app"><div id="view"></div></div>
+
+<script>
+/* ============================================================
+   DATA SPESIES (foto dari berkas dokumentasi pengguna)
+   Klasifikasi memakai skema seragam: Divisi Magnoliophyta,
+   Kelas Magnoliopsida (dikotil) / Liliopsida (monokotil),
+   Ordo dan Famili mengikuti APG.
+   ============================================================ */
+const S=[
+{id:1,lokal:'Ruku-ruku',genus:'Ocimum',sp:'tenuiflorum',fam:'Lamiaceae',ordo:'Lamiales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan1.jpg',pos:'35% 45%',
+ cap:'Cabang berdaun berhadapan dengan rangkaian bunga di ujung.',
+ m:{akar:'Sistem akar tunggang dengan percabangan akar lateral yang halus dan menyebar dekat permukaan tanah.',
+    batang:'Herba atau perdu kecil bercabang, tegak, berpenampang segi empat (kuadrangular), berambut halus, hijau hingga keunguan, dan menjadi berkayu di bagian pangkal.',
+    daun:'Daun tunggal, tersusun berhadapan bersilang (decussate), bertangkai, berbentuk bulat telur hingga lonjong, tepi bergerigi lemah atau bergelombang, ujung tumpul hingga runcing, berambut halus, dan beraroma khas bila diremas.',
+    bunga:'Perbungaan majemuk berupa tandan yang tersusun dalam karangan (verticillaster) di ujung batang dan cabang. Bunga kecil bertipe zigomorf dengan mahkota berbibir dua, putih hingga ungu muda, kelopak hijau atau keunguan.',
+    buah:'Buah geluk (nutlet) kecil, empat buah per bunga, terbungkus kelopak yang bertahan.',
+    biji:'Biji sangat kecil, lonjong, cokelat gelap hingga hitam, dan dapat mengeluarkan lendir bila terkena air.'}},
+{id:2,lokal:'Janda bolong',genus:'Monstera',sp:'adansonii',fam:'Araceae',ordo:'Alismatales',div:'Magnoliophyta',kelas:'Liliopsida',foto:'img/tumbuhan2.jpg',pos:'50% 50%',
+ cap:'Helaian daun dengan lubang-lubang alami (fenestrasi) yang khas.',
+ m:{akar:'Akar serabut. Dari buku batang tumbuh akar udara (akar adventif) yang dipakai untuk menempel dan memanjat pada penopang.',
+    batang:'Herba merambat atau memanjat dengan ruas panjang, silindris, hijau, dan bersifat lunak karena tidak mengalami pertumbuhan sekunder (monokotil).',
+    daun:'Daun tunggal, bertangkai dengan pelepah, berbentuk bulat telur hingga lonjong dengan pangkal membulat atau agak berbentuk jantung, ujung runcing, tepi rata. Helaian memiliki lubang-lubang oval alami di antara tulang daun sekunder yang menyirip dari ibu tulang.',
+    bunga:'Perbungaan berupa tongkol (spadix) yang dibungkus seludang (spatha). Bunga sangat kecil, berkelamin ganda, dan tersusun rapat pada tongkol. Pada tanaman pot, pembungaan jarang teramati.',
+    buah:'Buah buni kecil yang tersusun rapat pada tongkol yang membesar. Pada tanaman hias dalam pot buah jarang terbentuk.',
+    biji:'Biji kecil yang tertanam dalam daging buah buni. Perbanyakan umumnya dilakukan dengan stek batang.'}},
+{id:3,lokal:'Bunga kertas',genus:'Bougainvillea',sp:'glabra',fam:'Nyctaginaceae',ordo:'Caryophyllales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan3.jpg',pos:'55% 60%',
+ cap:'Cabang dengan daun bulat telur dan braktea berwarna merah muda.',
+ m:{akar:'Sistem akar tunggang berkayu dengan akar lateral yang menyebar luas.',
+    batang:'Perdu berkayu yang menyemak atau memanjat, bercabang banyak, berwarna hijau kecokelatan, dan berduri bengkok di ketiak daun.',
+    daun:'Daun tunggal, tersusun berseling, bertangkai pendek, berbentuk bulat telur hingga elips, pangkal membulat, ujung runcing, tepi rata, dan permukaan licin (glabra).',
+    bunga:'Bunga sejati kecil berbentuk tabung, putih krem, tiga bunga berkelompok dan masing-masing dikelilingi tiga braktea (daun pelindung) berwarna mencolok seperti magenta, merah muda, atau ungu. Braktea inilah yang tampak seperti kelopak bunga.',
+    buah:'Buah keras kering tidak membuka (achene) berbentuk gelendong beralur, terbungkus tabung bunga yang bertahan. Buah jarang terbentuk pada tanaman hias.',
+    biji:'Satu biji per buah, kecil, dan melekat pada dinding buah.'}},
+{id:4,lokal:'Singkong',genus:'Manihot',sp:'esculenta',fam:'Euphorbiaceae',ordo:'Malpighiales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan4.jpg',pos:'50% 50%',
+ cap:'Daun menjari dengan lobus lanset yang memancar dari ujung tangkai.',
+ m:{akar:'Akar serabut adventif (pada perbanyakan dengan stek). Sebagian akar menebal membentuk umbi akar berbentuk silindris memanjang yang menjadi bagian penyimpan cadangan makanan.',
+    batang:'Perdu tegak, berkayu, beruas dengan bekas tangkai daun (parut daun) yang menonjol, empulur putih dan lunak, serta mengandung getah putih.',
+    daun:'Daun tunggal menjari, tersusun berseling, helaian terbagi dalam 3 sampai 9 lobus berbentuk lanset, tepi rata, tulang daun menjari. Tangkai daun panjang dan sering berwarna kemerahan.',
+    bunga:'Perbungaan malai di ujung batang. Tumbuhan berumah satu: bunga betina terletak di bagian bawah malai dan bunga jantan di bagian atas. Bunga tidak memiliki mahkota, kelopak berwarna kuning kehijauan.',
+    buah:'Buah kotak (kapsul) bulat telur dengan enam rusuk bersayap, berisi tiga ruang, dan pecah ketika matang.',
+    biji:'Tiga biji per buah, lonjong, cokelat berbercak, dengan karunkula kecil pada ujungnya.'}},
+{id:5,lokal:'Sawo manila',genus:'Manilkara',sp:'zapota',fam:'Sapotaceae',ordo:'Ericales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan5.jpg',pos:'50% 55%',
+ cap:'Tajuk rimbun dengan daun yang berkumpul di ujung ranting.',
+ m:{akar:'Sistem akar tunggang yang kuat dan dalam, disertai akar lateral yang menyebar.',
+    batang:'Pohon berkayu keras dengan batang tegak dan kokoh, kulit batang kasar berwarna cokelat tua hingga abu-abu dengan alur memanjang, bergetah putih (lateks), dan tajuk rimbun.',
+    daun:'Daun tunggal, tersusun berseling spiral dan berkumpul di ujung ranting, berbentuk lonjong hingga elips, tepi rata, ujung meruncing atau tumpul, kaku seperti kulit (koriaseus), dan permukaan atas mengilap.',
+    bunga:'Bunga kecil, soliter di ketiak daun dekat ujung ranting. Mahkota berbentuk lonceng, putih krem, dengan enam kelopak yang tersusun dalam dua lingkaran.',
+    buah:'Buah buni bulat hingga lonjong dengan kulit tipis cokelat kasar, berdaging cokelat kekuningan, dan rasanya manis.',
+    biji:'Biji pipih lonjong, hitam mengilap, dengan parut berbentuk kait pada sisinya. Jumlah biji umumnya satu hingga beberapa per buah.'}},
+{id:6,lokal:'Lidah mertua',genus:'Dracaena',sp:'trifasciata',fam:'Asparagaceae',ordo:'Asparagales',div:'Magnoliophyta',kelas:'Liliopsida',foto:'img/tumbuhan6.jpg',pos:'50% 55%',
+ cap:'Rumpun daun pita tegak dengan corak belang.',
+ m:{akar:'Akar serabut yang tumbuh dari rimpang. Rimpang menjalar mendatar di bawah tanah dan menumbuhkan tunas baru sehingga tumbuhan berumpun.',
+    batang:'Batang sejati berupa rimpang yang menjalar di dalam tanah. Tidak terdapat batang tegak di atas tanah.',
+    daun:'Daun tunggal, tersusun dalam roset dari pangkal, tegak, tebal berdaging dan kaku, berbentuk pita atau pedang memanjang, tulang daun sejajar, tepi rata, ujung runcing, dengan corak belang melintang hijau tua dan hijau muda.',
+    bunga:'Perbungaan berupa tandan atau malai tegak yang muncul dari pangkal rumpun. Bunga kecil, putih kehijauan, dan berbau harum terutama pada malam hari. Pembungaan jarang terjadi.',
+    buah:'Buah buni bulat berwarna jingga, tetapi jarang terbentuk pada tanaman hias.',
+    biji:'Biji bulat kecil, jarang teramati. Perbanyakan umumnya dilakukan dengan memisahkan rimpang atau stek daun.'}},
+{id:7,lokal:'Miana / Iler',genus:'Coleus',sp:'scutellarioides',fam:'Lamiaceae',ordo:'Lamiales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan7.jpg',pos:'50% 55%',
+ cap:'Daun berhadapan dengan corak merah-ungu dan tepi berlekuk.',
+ m:{akar:'Akar tunggang bercabang halus pada tumbuhan dari biji. Pada perbanyakan dengan stek, akar serabut adventif tumbuh dari buku batang.',
+    batang:'Herba lunak dan berair, tegak, bercabang, berpenampang segi empat, berwarna hijau hingga ungu kemerahan.',
+    daun:'Daun tunggal, tersusun berhadapan bersilang, bertangkai, berbentuk bulat telur hingga segitiga, ujung runcing, tepi bergerigi hingga berlekuk. Warna helaian sangat beragam, yaitu hijau, merah, ungu, merah muda, atau kombinasinya.',
+    bunga:'Perbungaan tandan tegak di ujung batang dengan bunga-bunga kecil berbibir dua, berwarna biru ungu muda hingga putih.',
+    buah:'Buah geluk kecil (empat per bunga) yang terbungkus kelopak.',
+    biji:'Biji kecil, bulat telur, cokelat hingga hitam.'}},
+{id:8,lokal:'Daun ungu',genus:'Graptophyllum',sp:'pictum',fam:'Acanthaceae',ordo:'Lamiales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan8.jpg',pos:'50% 55%',
+ cap:'Perdu bercabang banyak dengan daun berhadapan.',
+ m:{akar:'Sistem akar tunggang bercabang yang menyebar di lapisan tanah atas.',
+    batang:'Perdu tegak, berkayu, bercabang banyak, bulat, beruas jelas, berwarna hijau keunguan hingga cokelat, dan dapat mencapai tinggi 2 sampai 3 meter.',
+    daun:'Daun tunggal, tersusun berhadapan, bertangkai pendek, berbentuk lonjong hingga elips, tepi rata atau sedikit bergelombang, ujung meruncing. Warna helaian hijau keunguan hingga ungu tua, dan pada beberapa kultivar berbercak krem atau merah muda.',
+    bunga:'Perbungaan malai atau tandan di ujung cabang. Bunga berbentuk tabung berbibir dua, merah tua hingga ungu kemerahan, dengan dua benang sari.',
+    buah:'Buah kapsul memanjang. Pada tanaman budidaya buah jarang terbentuk.',
+    biji:'Biji kecil di dalam kapsul. Perbanyakan umumnya dilakukan dengan stek batang.'}},
+{id:9,lokal:'Supit udang',genus:'Heliconia',sp:'psittacorum',fam:'Heliconiaceae',ordo:'Zingiberales',div:'Magnoliophyta',kelas:'Liliopsida',foto:'img/tumbuhan9.jpg',pos:'50% 50%',
+ cap:'Rumpun batang semu dengan perbungaan braktea jingga.',
+ m:{akar:'Akar serabut yang tumbuh dari rimpang. Rimpang menjalar di bawah tanah dan membentuk rumpun yang rapat.',
+    batang:'Batang semu yang dibentuk oleh pelepah-pelepah daun yang saling membungkus, tegak, berumpun, dan tingginya sekitar 0,5 sampai 1,5 meter.',
+    daun:'Daun tunggal, tersusun dua baris (distikus), bertangkai dengan pelepah di pangkal, berbentuk lonjong memanjang, ujung runcing, tepi rata, dan tulang daun menyirip sejajar tegak lurus terhadap ibu tulang daun.',
+    bunga:'Perbungaan tegak di ujung batang semu. Braktea berwarna jingga, merah, atau kuning tersusun dalam satu bidang, dan bunga sejati yang kecil keluar dari dalam braktea. Braktea inilah bagian yang tampak mencolok.',
+    buah:'Buah batu (drupa) berwarna biru tua saat matang.',
+    biji:'Biji keras, berjumlah satu sampai tiga per buah.'}},
+{id:10,lokal:'Puring',genus:'Codiaeum',sp:'variegatum',fam:'Euphorbiaceae',ordo:'Malpighiales',div:'Magnoliophyta',kelas:'Magnoliopsida',foto:'img/tumbuhan10.jpg',pos:'50% 50%',
+ cap:'Perdu tegak dengan daun berseling dan corak daun bervariasi.',
+ m:{akar:'Sistem akar tunggang dengan akar lateral yang menyebar.',
+    batang:'Perdu berkayu, tegak, bercabang, bergetah, dengan parut daun yang jelas pada batang.',
+    daun:'Daun tunggal, tersusun berseling, bertangkai, tebal dan kaku seperti kulit. Bentuk sangat bervariasi, yaitu lonjong, lanset, pita, atau berlekuk, tepi rata atau berlekuk, tulang daun menyirip dan sering berwarna kontras. Warna helaian hijau, kuning, jingga, merah, atau kombinasinya.',
+    bunga:'Perbungaan tandan di ketiak daun. Tumbuhan berumah satu dengan bunga kecil berwarna putih krem. Bunga jantan memiliki banyak benang sari.',
+    buah:'Buah kapsul kecil, bulat, dan berisi tiga ruang.',
+    biji:'Biji kecil, satu per ruang buah. Perbanyakan umumnya dilakukan dengan stek batang.'}}
+];
+const byId=id=>S.find(s=>s.id==id);
+const nm=s=>`<i class="sci">${s.genus} ${s.sp}</i>`;
+
+/* ============ KUNCI DETERMINASI DIKOTOMIS ============ */
+const K={
+1:{a:{t:'Helaian daun memiliki lubang-lubang alami; batang memanjat dengan akar udara.',r:2},b:{t:'Helaian daun utuh, tidak berlubang.',n:2}},
+2:{a:{t:'Tulang daun sejajar atau menyirip sejajar; tumbuhan herba berumpun dari rimpang.',n:3},b:{t:'Tulang daun menyirip atau menjari (membentuk jala); bukan herba berumpun dari rimpang.',n:4}},
+3:{a:{t:'Daun berbentuk pita atau pedang, tebal berdaging dan kaku, keluar tegak dari pangkal (roset), tanpa batang semu; corak belang melintang hijau tua dan hijau muda.',r:6},b:{t:'Daun lonjong memanjang bertangkai; pelepah daun saling membungkus membentuk batang semu; perbungaan dengan braktea cerah (jingga, merah, atau kuning).',r:9}},
+4:{a:{t:'Daun menjari, helaian terbagi menjadi 3 lobus atau lebih yang memancar dari ujung tangkai; bergetah putih; akar menebal menjadi umbi.',r:4},b:{t:'Daun tunggal, helaian utuh atau berlekuk, tidak terbagi menjari.',n:5}},
+5:{a:{t:'Daun tersusun berhadapan (dua daun pada setiap buku).',n:6},b:{t:'Daun tersusun berseling (satu daun pada setiap buku).',n:8}},
+6:{a:{t:'Batang herba lunak berpenampang segi empat; tepi daun bergerigi atau berlekuk.',n:7},b:{t:'Batang perdu berkayu; tepi daun rata; daun hijau keunguan hingga ungu tua.',r:8}},
+7:{a:{t:'Daun hijau tanpa corak warna, beraroma harum bila diremas; bunga dalam rangkaian di ujung batang.',r:1},b:{t:'Daun berwarna-warni dengan corak merah, ungu, atau merah muda; tepi berlekuk.',r:7}},
+8:{a:{t:'Pohon besar bertajuk rimbun; daun kaku mengilap berkumpul di ujung ranting; menghasilkan buah berdaging.',r:5},b:{t:'Perdu, bukan pohon besar.',n:9}},
+9:{a:{t:'Batang berduri bengkok; daun bulat telur hijau polos bertepi rata; bunga kecil dikelilingi braktea mencolok (magenta, merah muda, atau ungu).',r:3},b:{t:'Batang tegak tanpa duri; daun tebal kaku dengan corak dan bentuk beragam (hijau, kuning, jingga, merah) dan tulang daun berwarna kontras.',r:10}}
+};
+/* Perbaikan penomoran tujuan: 'r' = id spesies. Pemetaan dipetakan di bawah agar mudah diperiksa. */
+const KMAP={'1a':2,'3a':6,'3b':9,'4a':4,'6b':8,'7a':1,'7b':7,'8a':5,'9a':3,'9b':10};
+
+/* ============ IKON ============ */
+const ico={
+ akar:'<svg viewBox="0 0 32 32" fill="none" stroke="#1c5a25" stroke-width="2.6" stroke-linecap="round"><path d="M16 4v9M16 13c-3 3-6 5-8 12M16 13c0 5 0 8-1 14M16 13c3 3 6 5 8 12M12 20c-3 1-5 3-6 5M20 20c3 1 5 3 6 5"/></svg>',
+ batang:'<svg viewBox="0 0 32 32" fill="none" stroke="#1c5a25" stroke-width="2.6" stroke-linecap="round"><path d="M16 4v24M16 11l7-4M16 18l-7-4M16 24l6-3"/></svg>',
+ daun:'<svg viewBox="0 0 32 32"><path d="M5 27C4 14 12 5 28 4c0 14-8 22-23 23z" fill="#2f9e3a" stroke="#1c5a25" stroke-width="2"/><path d="M6 26C12 19 18 13 24 8" stroke="#d6f5b5" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ bunga:'<svg viewBox="0 0 32 32"><g fill="#ff8aa8" stroke="#a02050" stroke-width="1.6"><circle cx="16" cy="8" r="5"/><circle cx="24" cy="14" r="5"/><circle cx="21" cy="23" r="5"/><circle cx="11" cy="23" r="5"/><circle cx="8" cy="14" r="5"/></g><circle cx="16" cy="16" r="4.5" fill="#ffd23d" stroke="#9a6a00" stroke-width="1.6"/></svg>',
+ buah:'<svg viewBox="0 0 32 32"><path d="M16 9c-5-3-11 0-11 8 0 7 5 11 8 11 2 0 2-1 3-1s1 1 3 1c3 0 8-4 8-11 0-8-6-11-11-8z" fill="#ff6b4a" stroke="#8a2210" stroke-width="2"/><path d="M16 9c0-3 1-5 4-6" stroke="#1c5a25" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+ biji:'<svg viewBox="0 0 32 32"><ellipse cx="13" cy="17" rx="6" ry="9" transform="rotate(-25 13 17)" fill="#a8723c" stroke="#4a2a10" stroke-width="2"/><ellipse cx="22" cy="14" rx="4.5" ry="7" transform="rotate(25 22 14)" fill="#c58a4b" stroke="#4a2a10" stroke-width="2"/></svg>'
+};
+const PART=[['akar','Akar'],['batang','Batang'],['daun','Daun'],['bunga','Bunga'],['buah','Buah'],['biji','Biji']];
+const I=(n)=>`<svg><use href="#${n}"/></svg>`;
+const iconList='<svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>';
+
+/* ============ UTILITAS TAMPILAN ============ */
+const view=document.getElementById('view');
+const bar=(back,title,next)=>`<div class="bar"><div class="grp">
+  <a class="btn small" href="#${back}" aria-label="Kembali">${I('i-back')}<span>Back</span></a>
+  <a class="btn small" href="#menu" aria-label="Menu utama">${I('i-home')}<span>Home</span></a></div>
+  <div class="ttl">${title||''}</div>
+  <div class="grp">${next?`<a class="btn small" href="#${next}" aria-label="Berikutnya"><span>Next</span>${I('i-next')}</a>`:'<span style="width:10px"></span>'}</div></div>`;
+const foot='<footer>Foto tumbuhan: dokumentasi pengamatan pekarangan milik pengguna. Klasifikasi mengikuti APG dan sumber taksonomi baku.</footer>';
+
+/* ============ HALAMAN ============ */
+function pageBeranda(){
+  return `<section class="hero">
+    <div class="logo"><span class="l1">Ensiklopedia</span><span class="l2">Digital</span><span class="l3">Tumbuhan</span></div>
+    <p class="tagline">Foto asli, morfologi, klasifikasi, dan kunci determinasi 10 tumbuhan pekarangan</p>
+    <a class="btn green big" href="#menu">Mulai</a>
+    <div class="garland" aria-label="Pratinjau spesies">${S.map(s=>`<a href="#spesies-${s.id}" title="${s.lokal}"><img src="${s.foto}" alt="${s.lokal}" loading="lazy" style="object-position:${s.pos}"></a>`).join('')}</div>
+  </section>`;
+}
+function pageMenu(){
+  return `${bar('beranda','Menu Utama')}
+  <div class="board">Menu Utama<small>Pilih bagian ensiklopedia</small></div>
+  <nav class="menu">
+    <a class="mbtn" href="#daftar"><span class="ico"><svg viewBox="0 0 32 32"><path d="M5 27C4 14 12 5 28 4c0 14-8 22-23 23z" fill="#2f9e3a" stroke="#1c5a25" stroke-width="2"/><path d="M6 26C12 19 18 13 24 8" stroke="#d6f5b5" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span>Daftar Spesies<br><small>10 kartu tumbuhan dengan foto asli, nama lokal, dan nama ilmiah</small></span></a>
+    <a class="mbtn" href="#klasifikasi"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#5a3517" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="24" height="22" rx="3" fill="#fff"/><path d="M4 12h24M4 19h24M13 5v22"/></svg></span><span>Klasifikasi<br><small>Tabel taksonomi dari Kingdom sampai Spesies</small></span></a>
+    <a class="mbtn" href="#kunci"><span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#5a3517" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6" r="3.2" fill="#ffd23d"/><path d="M16 9v6M16 15L8 21M16 15l8 6"/><circle cx="8" cy="24" r="3.2" fill="#8fdc5a"/><circle cx="24" cy="24" r="3.2" fill="#8fdc5a"/></svg></span><span>Kunci Determinasi<br><small>Kunci dikotomis interaktif untuk mengenali spesies</small></span></a>
+  </nav>${foot}`;
+}
+function pageDaftar(){
+  return `${bar('menu','Daftar Spesies')}
+  <div class="board">Daftar Spesies<small>Klik kartu untuk melihat deskripsi lengkap</small></div>
+  <div class="search"><input id="q" type="search" placeholder="Cari nama lokal atau nama ilmiah..." aria-label="Cari spesies" autocomplete="off"></div>
+  <div class="grid" id="grid"></div>${foot}`;
+}
+function cards(q){
+  q=(q||'').trim().toLowerCase();
+  const list=S.filter(s=>(s.lokal+' '+s.genus+' '+s.sp+' '+s.fam).toLowerCase().includes(q));
+  if(!list.length)return '<div class="empty">Spesies tidak ditemukan</div>';
+  return list.map((s,i)=>`<article class="card" style="animation-delay:${i*.05}s">
+    <div class="ph"><img src="${s.foto}" alt="Foto ${s.lokal} (${s.genus} ${s.sp})" loading="lazy" style="object-position:${s.pos}"><span class="no">${s.id}</span></div>
+    <div class="tx"><h3>${s.lokal}</h3><div class="lat">${nm(s)}</div>
+    <a class="btn green small" href="#spesies-${s.id}">Lihat deskripsi</a></div></article>`).join('');
+}
+function pageDetail(id){
+  const s=byId(id); if(!s)return pageDaftar();
+  const nx=S[(s.id%S.length)], pv=S[(s.id-2+S.length)%S.length];
+  return `${bar('daftar',s.lokal,'spesies-'+nx.id)}
+  <div class="detail">
+    <div>
+      <div class="frame" id="photo" role="button" tabindex="0" aria-label="Perbesar foto ${s.lokal}">
+        <img src="${s.foto}" alt="Foto ${s.lokal} (${s.genus} ${s.sp})" style="object-position:${s.pos}">
+        <span class="zoom">Perbesar</span></div>
+      <p class="cap"><b>Keterangan foto:</b> ${s.cap}</p>
+    </div>
+    <div class="panel idn">
+      <h2 style="margin:0 0 6px;font-size:1rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-family:var(--body);font-weight:800">Identitas Tumbuhan</h2>
+      <h1>${s.lokal}</h1>
+      <div class="sciname">${nm(s)}</div>
+      <dl class="idrow">
+        <dt>Nama lokal</dt><dd>${s.lokal}</dd>
+        <dt>Nama ilmiah</dt><dd>${nm(s)}</dd>
+        <dt>Famili</dt><dd>${s.fam}</dd>
+      </dl>
+      <div class="acts">
+        <a class="btn green small" href="#klasifikasi-${s.id}">Lihat klasifikasi</a>
+        <a class="btn small" href="#kunci">Kunci determinasi</a>
+        <a class="btn small" href="#daftar">${I('i-back')}Daftar spesies</a>
+      </div>
+    </div>
+  </div>
+  <div class="sechead">${ico.daun}<h2>Deskripsi Morfologi</h2></div>
+  <div class="morf">${PART.map(([k,l],i)=>`<section class="mc" style="animation-delay:${i*.07}s"><header><span class="mi">${ico[k]}</span><h3>${l}</h3></header><p>${s.m[k]}</p></section>`).join('')}</div>
+  <div class="pager">
+    <a class="btn small" href="#spesies-${pv.id}">${I('i-back')}${pv.lokal}</a>
+    <a class="btn small" href="#spesies-${nx.id}">${nx.lokal}${I('i-next')}</a>
+  </div>${foot}`;
+}
+function klasTable(s){
+  const rows=[['Kingdom','Plantae'],['Divisi',s.div],['Kelas',s.kelas],['Ordo',s.ordo],['Famili',s.fam],['Genus',`<i class="sci">${s.genus}</i>`],['Spesies',`<i class="sci">${s.genus} ${s.sp}</i>`]];
+  return `<table class="ktab"><tbody>${rows.map((r,i)=>`<tr style="animation-delay:${i*.05}s"><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
+}
+function pageKlas(id){
+  const s=byId(id)||S[0];
+  return `${bar('menu','Klasifikasi')}
+  <div class="board">Klasifikasi Tumbuhan<small>Tata nama binomial dicetak miring</small></div>
+  <div class="chips" id="chips">${S.map(x=>`<button class="chip" data-id="${x.id}" aria-pressed="${x.id==s.id}"><img src="${x.foto}" alt="" style="object-position:${x.pos}">${x.lokal}</button>`).join('')}</div>
+  <div class="panel" id="kpanel">${klasPanel(s)}</div>
+  <div class="sechead">${ico.batang}<h2>Perbandingan 10 Spesies</h2></div>
+  <div class="panel"><div class="tw"><table class="all"><thead><tr><th>Nama lokal</th><th>Divisi</th><th>Kelas</th><th>Ordo</th><th>Famili</th><th>Genus</th><th>Spesies</th></tr></thead>
+  <tbody>${S.map(x=>`<tr data-id="${x.id}" class="${x.id==s.id?'on':''}"><td>${x.lokal}</td><td>${x.div}</td><td>${x.kelas}</td><td>${x.ordo}</td><td>${x.fam}</td><td><i class="sci">${x.genus}</i></td><td><i class="sci">${x.genus} ${x.sp}</i></td></tr>`).join('')}</tbody></table></div>
+  <p style="margin:12px 0 0;font-size:.9rem;color:var(--muted)">Seluruh spesies berada dalam Kingdom Plantae. Klik baris untuk menampilkan tabel spesies tersebut di atas.</p></div>${foot}`;
+}
+function klasPanel(s){
+  return `<div class="klas"><div><div class="frame"><img src="${s.foto}" alt="Foto ${s.lokal}" style="object-position:${s.pos}"></div>
+  <div style="text-align:center;margin-top:14px"><a class="btn green small" href="#spesies-${s.id}">Lihat deskripsi</a></div></div>
+  <div><h2 style="font-size:clamp(1.6rem,4vw,2.4rem)">${s.lokal} <span style="font-family:var(--body);font-weight:800;font-size:.55em;color:var(--orange)">${nm(s)}</span></h2><div class="tw">${klasTable(s)}</div></div></div>`;
+}
+
+/* ---- Kunci interaktif ---- */
+let kPath=[]; let kCur=1; let kRes=null;
+function kTarget(c,ch){ // kembalikan {n} atau {r}
+  const o=K[c][ch]; const key=c+ch;
+  if(KMAP[key]!==undefined) return {r:KMAP[key]};
+  return {n:o.n};
+}
+function kFullRows(){
+  let out=''; Object.keys(K).forEach(c=>{
+    ['a','b'].forEach((ch,i)=>{
+      const t=kTarget(c,ch); const o=K[c][ch];
+      const to=t.r?`<a href="#spesies-${t.r}">${byId(t.r).lokal} (<i class="sci">${byId(t.r).genus} ${byId(t.r).sp}</i>)</a>`:`ke ${t.n}`;
+      out+=`<tr class="${i==0&&c>1?'sep':''}"><th>${c}${ch}.</th><td>${o.t}</td><td class="to">${to}</td></tr>`;
+    });
+  });
+  return out;
+}
+function pageKunci(){
+  return `${bar('menu','Kunci Determinasi')}
+  <div class="board">Kunci Determinasi<small>Kunci dikotomis interaktif</small></div>
+  <div class="kwrap">
+    <div class="panel" id="kmain"></div>
+    <aside class="panel"><h2 style="font-size:1.25rem">Langkah Anda</h2><ol class="trail" id="trail"></ol></aside>
+  </div>
+  <div class="panel full" style="margin-top:22px"><details><summary>Lihat kunci lengkap</summary>
+    <p style="margin-top:10px">Setiap nomor memiliki dua pernyataan yang berlawanan. Ikuti nomor tujuan sampai ditemukan nama spesies.</p>
+    <div class="tw"><table class="kt"><tbody>${kFullRows()}</tbody></table></div></details></div>${foot}`;
+}
+function kRender(){
+  const m=document.getElementById('kmain'), tr=document.getElementById('trail'); if(!m)return;
+  tr.innerHTML=kPath.length?kPath.map(p=>`<li><b>${p.c}${p.ch}</b><span>${K[p.c][p.ch].t}</span></li>`).join(''):'<li class="none">Belum ada pilihan. Pilih salah satu pernyataan untuk memulai.</li>';
+  if(kRes){
+    const s=byId(kRes);
+    m.innerHTML=`<span class="qnum">Hasil identifikasi</span><div class="result">
+      <div class="frame"><img src="${s.foto}" alt="Foto ${s.lokal}" style="object-position:${s.pos}"></div>
+      <div><span class="badge">Spesies ditemukan</span><h3>${s.lokal}</h3><div class="sciname" style="font-size:1.4rem;font-weight:800;color:var(--orange)">${nm(s)}</div>
+      <p style="margin:.4em 0 1em">Famili ${s.fam}. Ciri yang Anda pilih sesuai dengan spesies ini.</p>
+      <div class="acts"><a class="btn green small" href="#spesies-${s.id}">Lihat deskripsi</a><a class="btn small" href="#klasifikasi-${s.id}">Klasifikasi</a><button class="btn small" id="kback">${I('i-back')}Langkah sebelumnya</button><button class="btn small" id="kreset">Ulangi</button></div></div></div>`;
+  }else{
+    const q=K[kCur];
+    m.innerHTML=`<span class="qnum">Nomor ${kCur}</span><p style="margin:0 0 14px">Pilih pernyataan yang paling sesuai dengan tumbuhan yang Anda amati.</p>
+      <div class="choices">${['a','b'].map(ch=>{const t=kTarget(kCur,ch);return `<button class="opt" data-ch="${ch}"><span class="lt">${ch.toUpperCase()}</span><span>${q[ch].t}</span><span class="go">${t.r?'Lihat hasil':'Lanjut ke nomor '+t.n}</span></button>`}).join('')}</div>
+      <div class="acts" style="margin-top:18px"><button class="btn small" id="kback" ${kPath.length?'':'disabled'}>${I('i-back')}Langkah sebelumnya</button><button class="btn small" id="kreset" ${kPath.length?'':'disabled'}>Ulangi dari awal</button></div>`;
+  }
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const ch=b.dataset.ch,t=kTarget(kCur,ch); kPath.push({c:kCur,ch}); if(t.r){kRes=t.r}else{kCur=t.n}; kRender();
+  });
+  const kb=m.querySelector('#kback'); if(kb)kb.onclick=()=>{ if(kRes){kRes=null;} const p=kPath.pop(); if(p)kCur=p.c; kRender(); };
+  const kr=m.querySelector('#kreset'); if(kr)kr.onclick=()=>{kPath=[];kCur=1;kRes=null;kRender();};
+}
+
+/* ============ ROUTER ============ */
+function render(){
+  const h=(location.hash||'#beranda').slice(1); const [name,arg]=h.split('-').length>1&&/-\d+$/.test(h)?[h.replace(/-\d+$/,''),h.match(/(\d+)$/)[1]]:[h,null];
+  let html='',after=()=>{};
+  if(name==='menu'){html=pageMenu()}
+  else if(name==='daftar'){html=pageDaftar();after=()=>{const g=document.getElementById('grid'),q=document.getElementById('q');g.innerHTML=cards('');q.oninput=()=>{g.innerHTML=cards(q.value)}}}
+  else if(name==='spesies'){html=pageDetail(arg);after=()=>{const p=document.getElementById('photo'); if(p){p.onclick=()=>lightbox(byId(arg));p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lightbox(byId(arg))}}}}}
+  else if(name==='klasifikasi'){html=pageKlas(arg);after=()=>{
+      const sel=id=>{const s=byId(id);document.getElementById('kpanel').innerHTML=klasPanel(s);
+        document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id==id));
+        document.querySelectorAll('.all tbody tr').forEach(r=>r.classList.toggle('on',r.dataset.id==id));};
+      document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>sel(c.dataset.id));
+      document.querySelectorAll('.all tbody tr').forEach(r=>r.onclick=()=>{sel(r.dataset.id);document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'})});}}
+  else if(name==='kunci'){kPath=[];kCur=1;kRes=null;html=pageKunci();after=kRender}
+  else {html=pageBeranda()}
+  const go=()=>{view.classList.remove('leaving');view.innerHTML=html;view.style.animation='none';void view.offsetWidth;view.style.animation='';after();window.scrollTo({top:0});};
+  if(render.first){view.classList.add('leaving');setTimeout(go,200)}else{render.first=true;go()}
+}
+function lightbox(s){
+  const d=document.createElement('div');d.className='lb';d.innerHTML=`<img src="${s.foto}" alt="Foto ${s.lokal}"><p>${s.lokal} (<i class="sci">${s.genus} ${s.sp}</i>). Klik di mana saja untuk menutup.</p>`;
+  const close=()=>{d.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};
+  d.onclick=close;document.addEventListener('keydown',esc);document.body.appendChild(d);
+}
+try{history.scrollRestoration='manual'}catch(e){}
+window.addEventListener('hashchange',render);render();
+</script>
+
+</body></html>
